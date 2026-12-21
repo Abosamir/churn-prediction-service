@@ -1,8 +1,8 @@
 import joblib
 from pathlib import Path
 
-from churn.data import load_data, clean_data
-from churn.features import add_features
+from .data import load_data, clean_data
+from .features import add_features
 
 def load_model(model_path):
     """Load a saved model 

@@ -19,7 +19,7 @@ class InputData(BaseModel):
     SeniorCitizen: Literal[0, 1]
     Partner: Literal['Yes','No']
     Dependents: Literal['Yes','No']
-    tenure: int = Field(gt=0, le=100)
+    tenure: int = Field(ge=0, le=100)
     InternetService: Literal['DSL','Fiber optic','No']
     OnlineSecurity: Literal['No','Yes','No internet service']
     OnlineBackup: Literal['No','Yes','No internet service']
