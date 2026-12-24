@@ -1,12 +1,17 @@
 # imports (FastAPI, Pydantic, your churn modules)
 import pandas as pd 
+import logging
+import psycopg
 from pathlib import Path
-from churn.predict import load_model, predict
-from churn.features import add_features
+from .predict import load_model, predict
+from .features import add_features
+from .db import log_prediction
 
 from fastapi import FastAPI
 from typing import Literal, get_args, get_type_hints
 from pydantic import BaseModel, Field, model_validator
+
+logger = logging.getLogger(__name__)
 # load model once at startup
 repo_root = Path(__file__).resolve().parents[2]
 
@@ -61,11 +66,17 @@ app = FastAPI()
 
 @app.post('/predict')
 def predict_endpoint(customer: InputData):
-    df = pd.DataFrame([customer.model_dump()])
+    data = customer.model_dump()
+    df = pd.DataFrame([data])
     df = add_features(df)
-    probability = predict(pipe, df)
+    probability = float(predict(pipe, df)[0])
 
-    return {"churn_probability": float(probability[0])}
+    try:
+        log_prediction(data, probability)
+    except (psycopg.Error, KeyError):
+        logger.exception("Could Not save the predicted probability of churn")
+
+    return {"churn_probability": probability}
 
 
 if __name__ == "__main__":
