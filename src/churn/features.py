@@ -6,7 +6,28 @@ from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
-    """add binary, nominal and numerical columns introduced in 03/05"""
+    """
+    Generate additional features for customer churn prediction.
+
+    Creates new features based on existing customer data:
+        - tenure_bucket: Groups customer tenure into predefined intervals.
+        - services_count: Counts the number of subscribed services.
+        - is_new_customer: Identifies customers with less than 6 months of tenure.
+        - has_auto_payment: Identifies customers using automatic payment methods.
+        - monthly_charge_per_tenure: Calculates monthly charges relative to tenure.
+        - Partner, Dependents, PaperlessBilling: Converts binary categorical
+            values ('Yes'/'No') into numerical values (1/0).
+
+    Args:
+        df (pd.DataFrame): Customer data containing the required input columns.
+
+    Returns:
+        pd.DataFrame: A copy of the input DataFrame with the additional
+        engineered features and converted binary columns.
+
+    Raises:
+        ValueError: If any binary column contains values other than 'Yes' or 'No'.
+    """
     
     df = df.copy()
     # 1. Tenure column
@@ -42,7 +63,17 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
 
     # binary map before implementing column transformer
     binary_cols = ["Partner", "Dependents", "PaperlessBilling"]
+
     for col in binary_cols:
+
+        invalid_values = df.loc[~df[col].isin(["Yes", "No"]), col].unique()
+
+        if len(invalid_values) > 0:
+            raise ValueError(
+                f"Invalid values in '{col}': {invalid_values}. "
+                "Expected 'Yes' or 'No'."
+            )
+
         df[col] = df[col].map({"Yes": 1, "No": 0})
 
     return df

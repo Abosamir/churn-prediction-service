@@ -13,7 +13,7 @@ CREATE TABLE predictions (
         CHECK (dependents IN ('Yes', 'No')),
 
     tenure INTEGER NOT NULL
-        CHECK (tenure >= 0 AND tenure <= 100),
+        CHECK (tenure >= 0 AND tenure <= 72),
 
     internet_service VARCHAR(20) NOT NULL
         CHECK (internet_service IN ('DSL', 'Fiber optic', 'No')),
